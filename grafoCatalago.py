@@ -65,3 +65,24 @@ class KnowledgeGraph:
             print("Nenhuma recomendação encontrada.")
         for rec, motivos in recomendacoes.items():
             print(f"{rec} (conectado a: {', '.join(motivos)})")
+
+
+    def caminho_mais_curto(self, origem, destino):
+        grafo_nao_dir = self.grafo.to_undirected()
+        if origem not in grafo_nao_dir or destino not in grafo_nao_dir:
+            print(f"Origem '{origem}' ou destino '{destino}' não encontrados no grafo.")
+            return
+        try:
+            caminho = nx.shortest_path(grafo_nao_dir, source=origem, target=destino)
+            print(f"\nCaminho mais curto de '{origem}' para '{destino}' ({len(caminho)-1} saltos):")
+            print(" -> ".join(caminho))
+        except nx.NetworkXNoPath:
+            print(f"Não há caminho entre '{origem}' e '{destino}'.")
+
+    def top_centralidade(self, top_n=5):
+        centralidade = nx.degree_centrality(self.grafo)
+        ordenados = sorted(centralidade.items(), key=lambda x: x[1], reverse=True)[:top_n]
+        print(f"\n---Top {top_n} nós por centralidade---")
+        for no, valor in ordenados:
+            grau = self.grafo.degree(no)
+            print(f" *{no}: {grau} conexões (Centralidade: {valor:.2f})")
