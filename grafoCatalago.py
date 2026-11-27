@@ -86,3 +86,25 @@ class KnowledgeGraph:
         for no, valor in ordenados:
             grau = self.grafo.degree(no)
             print(f" *{no}: {grau} conexões (Centralidade: {valor:.2f})")
+
+
+    def visualizar_subgrafo(self, centro=None):
+        if centro and centro in self.grafo:
+            grafo_nao_dir = self.grafo.to_undirected()
+            nos_proximos = list(nx.single_source_shortest_path_length(grafo_nao_dir, centro, cutoff=2).keys())
+            subgrafo = self.grafo.subgraph(nos_proximos)
+        else:
+            subgrafo = self.grafo
+            titulo = f"Knowledge Graph Completo ({self.grafo.number_of_nodes()} nós)"
+
+        plt.figure(figsize=(12, 8))
+        pos = nx.spring_layout(subgrafo, k=0.8, seed=42)
+
+        nx.draw(subgrafo, pos, with_labels=True, node_color='skyblue', node_size=1500, font_size=8, font_weight='bold', arrows=True)
+
+        labels_arestas = nx.get_edge_attributes(subgrafo, 'relacao')
+        nx.draw_networkx_edge_labels(subgrafo, pos, edge_labels=labels_arestas, font_size=7)
+
+        plt.title(titulo)
+        plttight_layout()
+        plt.show()
