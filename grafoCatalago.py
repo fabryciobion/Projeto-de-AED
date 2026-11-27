@@ -12,6 +12,8 @@ class KnowledgeGraph:
             self.adicionar_relacao(linha['origem'], linha['relacao'], linha['destino'])
         print(f"Base carregada. Total de nós: {self.grafo.number_of_nodes()}, Total de relações: {self.grafo.number_of_edges()}")
 
+        if self.grafo.number_of_nodes() < 50:
+            raise ValueError(f"O grafo possui menos de 50 nós ({self.grafo.number_of_nodes()}). Verifique o arquivo CSV.")
 
     def adicionar_no(self, nome, tipo="Entidade"):
         self.grafo.add_node(nome, tipo=tipo)
@@ -42,6 +44,10 @@ class KnowledgeGraph:
             return
         
         print(f"\n---Conexões de: {entidade}---")
+
+        for origem, _, dados in self.grafo.in_edges(entidade, data=True):
+            print(f"{origem} --[{dados['relacao']}]-> {entidade}")
+
         for _, destino, dados in self.grafo.out_edges(entidade, data=True):
             print(f"{entidade} --[{dados['relacao']}]-> {destino}")
 
@@ -93,6 +99,7 @@ class KnowledgeGraph:
             grafo_nao_dir = self.grafo.to_undirected()
             nos_proximos = list(nx.single_source_shortest_path_length(grafo_nao_dir, centro, cutoff=2).keys())
             subgrafo = self.grafo.subgraph(nos_proximos)
+            titulo = f"Subgrafo de {centro} ({len(nos_proximos)} nós)"
         else:
             subgrafo = self.grafo
             titulo = f"Knowledge Graph Completo ({self.grafo.number_of_nodes()} nós)"
@@ -106,5 +113,5 @@ class KnowledgeGraph:
         nx.draw_networkx_edge_labels(subgrafo, pos, edge_labels=labels_arestas, font_size=7)
 
         plt.title(titulo)
-        plttight_layout()
+        plt.tight_layout()
         plt.show()
